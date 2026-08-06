@@ -5,35 +5,19 @@ set -uo pipefail
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 source "$script_dir/.shell_choice.sh"
 
-# PATH may not include brew's bin yet (this runs as a non-login script),
-# so fall back to the well-known install locations for both Apple Silicon
-# and Intel Macs.
 if [ "$SHELL_CHOICE" = "fish" ]; then
 	TARGET_PATH="$(command -v fish 2>/dev/null)"
-	if [ -z "$TARGET_PATH" ]; then
-		for candidate in /opt/homebrew/bin/fish /usr/local/bin/fish; do
-			if [ -x "$candidate" ]; then
-				TARGET_PATH="$candidate"
-				break
-			fi
-		done
-	fi
+	[ -z "$TARGET_PATH" ] && [ -x /opt/homebrew/bin/fish ] && TARGET_PATH="/opt/homebrew/bin/fish"
 	ICON="🐟"
 else
 	TARGET_PATH="$(command -v zsh 2>/dev/null)"
-	if [ -z "$TARGET_PATH" ]; then
-		for candidate in /bin/zsh /opt/homebrew/bin/zsh /usr/local/bin/zsh; do
-			if [ -x "$candidate" ]; then
-				TARGET_PATH="$candidate"
-				break
-			fi
-		done
-	fi
+	[ -z "$TARGET_PATH" ] && [ -x /opt/homebrew/bin/zsh ] && TARGET_PATH="/opt/homebrew/bin/zsh"
+	[ -z "$TARGET_PATH" ] && [ -x /bin/zsh ] && TARGET_PATH="/bin/zsh"
 	ICON="🐚"
 fi
 
 if [ -z "$TARGET_PATH" ]; then
-	echo "❌ ${SHELL_CHOICE} is not installed, run packages.sh first."
+	echo "❌ ${SHELL_CHOICE} is not installed."
 	exit 1
 fi
 
@@ -46,6 +30,10 @@ if [ "$SHELL" = "$TARGET_PATH" ]; then
 	echo "✅ ${SHELL_CHOICE} is already the default shell."
 else
 	echo "${ICON} setting ${SHELL_CHOICE} as the default shell..."
-	chsh -s "$TARGET_PATH"
-	echo "✅ default shell set to ${SHELL_CHOICE} (takes effect on next login)."
+	if chsh -s "$TARGET_PATH"; then
+		echo "✅ default shell set to ${SHELL_CHOICE} (takes effect on next login)."
+	else
+		echo "❌ failed to set ${SHELL_CHOICE} as the default shell."
+		exit 1
+	fi
 fi

@@ -20,24 +20,11 @@ fi
 # default profile explicitly so it's correct immediately.
 if [ "$SHELL_CHOICE" = "fish" ]; then
 	SHELL_BIN="$(command -v fish 2>/dev/null)"
-	if [ -z "$SHELL_BIN" ]; then
-		for candidate in /opt/homebrew/bin/fish /usr/local/bin/fish; do
-			if [ -x "$candidate" ]; then
-				SHELL_BIN="$candidate"
-				break
-			fi
-		done
-	fi
+	[ -z "$SHELL_BIN" ] && [ -x /opt/homebrew/bin/fish ] && SHELL_BIN="/opt/homebrew/bin/fish"
 else
 	SHELL_BIN="$(command -v zsh 2>/dev/null)"
-	if [ -z "$SHELL_BIN" ]; then
-		for candidate in /bin/zsh /opt/homebrew/bin/zsh /usr/local/bin/zsh; do
-			if [ -x "$candidate" ]; then
-				SHELL_BIN="$candidate"
-				break
-			fi
-		done
-	fi
+	[ -z "$SHELL_BIN" ] && [ -x /opt/homebrew/bin/zsh ] && SHELL_BIN="/opt/homebrew/bin/zsh"
+	[ -z "$SHELL_BIN" ] && [ -x /bin/zsh ] && SHELL_BIN="/bin/zsh"
 fi
 TERMINAL_PROFILE_SETTINGS="\"terminal.integrated.defaultProfile.osx\": \"${SHELL_CHOICE}\",
 	\"terminal.integrated.profiles.osx\": {
@@ -51,99 +38,92 @@ $VSCODE_PATH_LINE
 EOF
 fi
 
-echo -n 'Do you want to setup visual studio code config [y/n]: '
-read vflag
+SETTINGS_PATH="$HOME/Library/Application Support/Code/User/settings.json"
 
-if [ "y" = "$vflag" ] || [ "Y" = "$vflag" ]; then
-
-	SETTINGS_PATH="$HOME/Library/Application Support/Code/User/settings.json"
-
-	# Write custom theme JSON config to settings.json
-	cat >"$SETTINGS_PATH" <<EOF
+# Write custom theme JSON config to settings.json
+cat >"$SETTINGS_PATH" <<EOF
+{
+"workbench.colorTheme": "Ryuu Blaze",
+"editor.fontSize": 13,
+"terminal.integrated.fontSize": 12,
+$TERMINAL_PROFILE_SETTINGS
+"editor.formatOnSave": true,
+"editor.formatOnSaveMode": "file",
+"files.autoSave": "afterDelay",
+"files.autoSaveDelay": 2000,
+"python.terminal.activateEnvironment": false,
+"workbench.colorCustomizations": {
+	"editor.background": "#171717",
+	"editor.foreground": "#ebdbb2",
+	"editor.lineHighlightBackground": "#32302f",
+	"editor.selectionBackground": "#504945",
+	"editorCursor.foreground": "#fabd2f",
+	"editor.inactiveSelectionBackground": "#1d2021",
+	"editorIndentGuide.background": "#504945",
+	"editorIndentGuide.activeBackground": "#fabd2f",
+	"sideBar.background": "#171717",
+	"sideBar.foreground": "#ebdbb2",
+	"statusBar.background": "#121212",
+	"statusBar.foreground": "#ebdbb2",
+	"activityBar.background": "#171717",
+	"activityBar.foreground": "#ebdbb2",
+	"titleBar.activeBackground": "#1a1a1a",
+	"titleBar.activeForeground": "#ebdbb2",
+	"tab.activeBackground": "#171717",
+	"tab.inactiveBackground": "#1d2021",
+	"tab.activeForeground": "#ebdbb2",
+	"tab.inactiveForeground": "#7c6f64"
+},
+"editor.tokenColorCustomizations": {
+	"textMateRules": [
 	{
-	"workbench.colorTheme": "Ryuu Blaze",
-	"editor.fontSize": 13,
-	"terminal.integrated.fontSize": 12,
-	$TERMINAL_PROFILE_SETTINGS
-	"editor.formatOnSave": true,
-	"editor.formatOnSaveMode": "file",
-	"files.autoSave": "afterDelay",
-	"files.autoSaveDelay": 2000,
-	"python.terminal.activateEnvironment": false,
-	"workbench.colorCustomizations": {
-		"editor.background": "#171717",
-		"editor.foreground": "#ebdbb2",
-		"editor.lineHighlightBackground": "#32302f",
-		"editor.selectionBackground": "#504945",
-		"editorCursor.foreground": "#fabd2f",
-		"editor.inactiveSelectionBackground": "#1d2021",
-		"editorIndentGuide.background": "#504945",
-		"editorIndentGuide.activeBackground": "#fabd2f",
-		"sideBar.background": "#171717",
-		"sideBar.foreground": "#ebdbb2",
-		"statusBar.background": "#121212",
-		"statusBar.foreground": "#ebdbb2",
-		"activityBar.background": "#171717",
-		"activityBar.foreground": "#ebdbb2",
-		"titleBar.activeBackground": "#1a1a1a",
-		"titleBar.activeForeground": "#ebdbb2",
-		"tab.activeBackground": "#171717",
-		"tab.inactiveBackground": "#1d2021",
-		"tab.activeForeground": "#ebdbb2",
-		"tab.inactiveForeground": "#7c6f64"
+		"scope": ["comment", "punctuation.definition.comment", "string.comment"],
+		"settings": { "foreground": "#928374", "fontStyle": "italic" }
 	},
-	"editor.tokenColorCustomizations": {
-		"textMateRules": [
-		{
-			"scope": ["comment", "punctuation.definition.comment", "string.comment"],
-			"settings": { "foreground": "#928374", "fontStyle": "italic" }
-		},
-		{
-			"scope": ["keyword", "storage.type", "storage.modifier"],
-			"settings": { "foreground": "#df4934", "fontStyle": "bold" }
-		},
-		{
-			"scope": ["constant", "variable.language", "entity.name.constant"],
-			"settings": { "foreground": "#fb4934" }
-		},
-		{
-			"scope": ["string", "entity.name.tag", "markup.changed"],
-			"settings": { "foreground": "#b8bb26" }
-		},
-		{
-			"scope": ["support.function", "keyword.operator"],
-			"settings": { "foreground": "#fe8019" }
-		},
-		{
-			"scope": ["variable", "parameter", "entity.name.variable"],
-			"settings": { "foreground": "#ebdbb2" }
-		},
-		{
-			"scope": ["invalid", "invalid.illegal"],
-			"settings": { "foreground": "#fb4934", "fontStyle": "underline" }
-		}
-		]
+	{
+		"scope": ["keyword", "storage.type", "storage.modifier"],
+		"settings": { "foreground": "#df4934", "fontStyle": "bold" }
 	},
-	"[shellscript]": {
-			"editor.defaultFormatter": "mkhl.shfmt",
-			"editor.formatOnSave": true,
-			"editor.tabSize": 4
+	{
+		"scope": ["constant", "variable.language", "entity.name.constant"],
+		"settings": { "foreground": "#fb4934" }
+	},
+	{
+		"scope": ["string", "entity.name.tag", "markup.changed"],
+		"settings": { "foreground": "#b8bb26" }
+	},
+	{
+		"scope": ["support.function", "keyword.operator"],
+		"settings": { "foreground": "#fe8019" }
+	},
+	{
+		"scope": ["variable", "parameter", "entity.name.variable"],
+		"settings": { "foreground": "#ebdbb2" }
+	},
+	{
+		"scope": ["invalid", "invalid.illegal"],
+		"settings": { "foreground": "#fb4934", "fontStyle": "underline" }
 	}
-	}
+	]
+},
+"[shellscript]": {
+		"editor.defaultFormatter": "mkhl.shfmt",
+		"editor.formatOnSave": true,
+		"editor.tabSize": 4
+}
+}
 EOF
 
-	# make sure `code` is on PATH for this process, regardless of shell choice
-	export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
+# make sure `code` is on PATH for this process, regardless of shell choice
+export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
 
-	# install extensions
-	code --install-extension mkhl.shfmt
-	code --install-extension esbenp.prettier-vscode
-	code --install-extension redhat.vscode-yaml
-	code --install-extension nefrob.vscode-just-syntax
-	code --install-extension OpenTofu.vscode-opentofu
-	code --install-extension ms-kubernetes-tools.vscode-kubernetes-tools
-	code --install-extension jdinhlife.gruvbox
-	code --install-extension golang.go
-	echo "VS Code settings.json updated."
-
-fi
+# install extensions
+code --install-extension mkhl.shfmt
+code --install-extension esbenp.prettier-vscode
+code --install-extension redhat.vscode-yaml
+code --install-extension nefrob.vscode-just-syntax
+code --install-extension OpenTofu.vscode-opentofu
+code --install-extension ms-kubernetes-tools.vscode-kubernetes-tools
+code --install-extension jdinhlife.gruvbox
+code --install-extension golang.go
+echo "VS Code settings.json updated."
