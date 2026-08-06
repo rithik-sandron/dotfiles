@@ -12,17 +12,19 @@ if ! command -v brew &>/dev/null; then
 		echo "❌ homebrew install failed, aborting."
 		exit 1
 	fi
-
-	if [ "$SHELL_CHOICE" = "fish" ]; then
-		mkdir -p ~/.config/fish
-		BREW_SHELLENV="eval (${BREW_PREFIX}/bin/brew shellenv fish)"
-		grep -qxF "$BREW_SHELLENV" ~/.config/fish/config.fish 2>/dev/null || echo "$BREW_SHELLENV" >>~/.config/fish/config.fish
-	else
-		BREW_SHELLENV="eval \"\$(${BREW_PREFIX}/bin/brew shellenv)\""
-		grep -qxF "$BREW_SHELLENV" ~/.zprofile 2>/dev/null || echo "$BREW_SHELLENV" >>~/.zprofile
-	fi
 else
 	echo "✅ homebrew already installed."
+fi
+
+# Always make sure the shellenv is persisted, even when brew was already
+# installed (e.g. fish was just added and never got this line).
+if [ "$SHELL_CHOICE" = "fish" ]; then
+	mkdir -p ~/.config/fish
+	BREW_SHELLENV="eval (${BREW_PREFIX}/bin/brew shellenv fish)"
+	grep -qxF "$BREW_SHELLENV" ~/.config/fish/config.fish 2>/dev/null || echo "$BREW_SHELLENV" >>~/.config/fish/config.fish
+else
+	BREW_SHELLENV="eval \"\$(${BREW_PREFIX}/bin/brew shellenv)\""
+	grep -qxF "$BREW_SHELLENV" ~/.zprofile 2>/dev/null || echo "$BREW_SHELLENV" >>~/.zprofile
 fi
 
 eval "$(${BREW_PREFIX}/bin/brew shellenv)"

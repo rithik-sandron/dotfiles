@@ -55,7 +55,6 @@ echo -n 'Do you want to setup visual studio code config [y/n]: '
 read vflag
 
 if [ "y" = "$vflag" ] || [ "Y" = "$vflag" ]; then
-	brew install visual-studio-code
 
 	SETTINGS_PATH="$HOME/Library/Application Support/Code/User/settings.json"
 
@@ -70,6 +69,7 @@ if [ "y" = "$vflag" ] || [ "Y" = "$vflag" ]; then
 	"editor.formatOnSaveMode": "file",
 	"files.autoSave": "afterDelay",
 	"files.autoSaveDelay": 2000,
+	"python.terminal.activateEnvironment": false,
 	"workbench.colorCustomizations": {
 		"editor.background": "#171717",
 		"editor.foreground": "#ebdbb2",
