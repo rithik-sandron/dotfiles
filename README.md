@@ -33,6 +33,8 @@
         ln -sf .aliases ~/.aliases     ln -sf .aliases ~/.aliases
         appends 'source ~/.aliases'    appends 'source ~/.aliases'
                                         appends 'set -g fish_greeting'
+                                        ln -sf fish_prompt.fish
+                                          ~/.config/fish/functions/
               |                               |
               v                               v
       homebrew.sh                    homebrew.sh
