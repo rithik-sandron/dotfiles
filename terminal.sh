@@ -1,15 +1,51 @@
 #!/bin/zsh
 
-# set directory
-PROFILE_PATH="$(cd "$(dirname "$0")" && pwd)/zsh.terminal"
+set -uo pipefail
 
-if [ ! -f "$PROFILE_PATH" ]; then
-  echo "Error: Terminal profile file not found at $PROFILE_PATH"
-  exit 1
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+source "$script_dir/.shell_choice.sh"
+
+# PATH may not include brew's bin yet (this runs as a non-login script),
+# so fall back to the well-known install locations for both Apple Silicon
+# and Intel Macs.
+if [ "$SHELL_CHOICE" = "fish" ]; then
+	TARGET_PATH="$(command -v fish 2>/dev/null)"
+	if [ -z "$TARGET_PATH" ]; then
+		for candidate in /opt/homebrew/bin/fish /usr/local/bin/fish; do
+			if [ -x "$candidate" ]; then
+				TARGET_PATH="$candidate"
+				break
+			fi
+		done
+	fi
+	ICON="🐟"
+else
+	TARGET_PATH="$(command -v zsh 2>/dev/null)"
+	if [ -z "$TARGET_PATH" ]; then
+		for candidate in /bin/zsh /opt/homebrew/bin/zsh /usr/local/bin/zsh; do
+			if [ -x "$candidate" ]; then
+				TARGET_PATH="$candidate"
+				break
+			fi
+		done
+	fi
+	ICON="🐚"
 fi
 
-open "$PROFILE_PATH"
-sleep 2
+if [ -z "$TARGET_PATH" ]; then
+	echo "❌ ${SHELL_CHOICE} is not installed, run packages.sh first."
+	exit 1
+fi
 
-defaults write com.apple.Terminal "Default Window Settings" -string "$(basename "$PROFILE_PATH" .terminal)"
-defaults write com.apple.Terminal "Startup Window Settings" -string "$(basename "$PROFILE_PATH" .terminal)"
+if ! grep -qxF "$TARGET_PATH" /etc/shells 2>/dev/null; then
+	echo "${ICON} adding ${TARGET_PATH} to /etc/shells..."
+	echo "$TARGET_PATH" | sudo tee -a /etc/shells >/dev/null
+fi
+
+if [ "$SHELL" = "$TARGET_PATH" ]; then
+	echo "✅ ${SHELL_CHOICE} is already the default shell."
+else
+	echo "${ICON} setting ${SHELL_CHOICE} as the default shell..."
+	chsh -s "$TARGET_PATH"
+	echo "✅ default shell set to ${SHELL_CHOICE} (takes effect on next login)."
+fi

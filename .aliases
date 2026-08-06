@@ -11,7 +11,7 @@ alias h2='history | tail -n 20'
 #date
 alias day='date +%a'
 alias year='echo $(date +"%Y")'
-alias age='echo $[$(year) - 1997]'
+alias age='expr $(year) - 1997'
 
 #git
 alias gs='git status'
