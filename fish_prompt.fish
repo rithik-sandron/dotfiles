@@ -19,9 +19,13 @@ function fish_prompt
     end
 
     set -l gcp_account ""
-    set -l gcloud_active_config_file ~/.config/gcloud/active_config
+    set -l gcloud_config_dir ~/.config/gcloud
+    if test -n "$CLOUDSDK_CONFIG"
+        set gcloud_config_dir $CLOUDSDK_CONFIG
+    end
+    set -l gcloud_active_config_file $gcloud_config_dir/active_config
     if test -f $gcloud_active_config_file
-        set -l gcloud_config_file ~/.config/gcloud/configurations/config_(cat $gcloud_active_config_file)
+        set -l gcloud_config_file $gcloud_config_dir/configurations/config_(cat $gcloud_active_config_file)
         if test -f $gcloud_config_file
             set -l line (string match -r '^account = (.*)$' -- (cat $gcloud_config_file))
             if test (count $line) -ge 2

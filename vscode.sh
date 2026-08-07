@@ -118,7 +118,6 @@ EOF
 export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
 
 # install extensions
-code --install-extension mkhl.shfmt
 code --install-extension esbenp.prettier-vscode
 code --install-extension redhat.vscode-yaml
 code --install-extension nefrob.vscode-just-syntax
