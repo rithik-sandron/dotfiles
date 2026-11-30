@@ -16,14 +16,12 @@ PACKAGES=(
 	kind
 	podman
 	opentofu
+	terraform
 	terragrunt
 	helm
 	kubectl
 	argocd
-	istioctl
 	hey
-	oven-sh/bun/bun
-	redis
 )
 
 if [ "$SHELL_CHOICE" = "fish" ]; then
