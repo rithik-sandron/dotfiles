@@ -17,7 +17,6 @@ PACKAGES=(
 	kind
 	podman
 	opentofu
-	terraform
 	terragrunt
 	helm
 	kubectl
@@ -27,6 +26,9 @@ PACKAGES=(
 	# includes ctx and ns
 	kubectx
 )
+
+brew tap hashicorp/tap
+brew install hashicorp/tap/terraform
 
 if [ "$SHELL_CHOICE" = "fish" ]; then
 	PACKAGES+=(fish)
