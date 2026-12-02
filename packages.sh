@@ -10,6 +10,7 @@ PACKAGES=(
 	git
 	gh
 	shfmt
+	fzf
 
 	# devops
 	just
@@ -22,6 +23,9 @@ PACKAGES=(
 	kubectl
 	argocd
 	hey
+	
+	# includes ctx and ns
+	kubectx
 )
 
 if [ "$SHELL_CHOICE" = "fish" ]; then
